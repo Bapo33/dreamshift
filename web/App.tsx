@@ -30,7 +30,7 @@ import {
 import { Chat, EXPLAIN, PICK_SEND, PICK_TOGGLE, type CardRef } from "./Chat.tsx";
 import { clip, keepMessage, takeBackSent } from "./imagerefs.ts";
 import { DROP_QUOTE, QUOTE_MSG, QUOTE_SELECTION } from "./quote.ts";
-import { changesFold, chatOf as storedChat, endSync, finishSync, hasChat, liveEvent, loadedChats, loadedVersion, olderOf, setChat as storeChat, setOlder, startSync, updateChat, versionOf } from "./eventstore.ts";
+import { changesFold, chatOf as storedChat, endSync, finishSync, hasChat, liveEvent, loadedChats, loadedVersion, olderOf, onOverCap, setChat as storeChat, setOlder, startSync, updateChat, versionOf } from "./eventstore.ts";
 import { chatLoadError, chatsToTrim, newerVersion, openChatToLoad, prependPage, reloadOnReconnect, trimChat } from "./chatload.ts";
 import { CHAT_CAP, CHAT_PAGE, CHAT_TAIL } from "./chattail.ts";
 import { reportError } from "./errors.ts";
@@ -643,6 +643,8 @@ export function App() {
       partialRef.current.add(id);
     }
   };
+  // Live events take the loaded chats past the cap too, also while no chat loads (eventstore.ts onOverCap).
+  useEffect(() => onOverCap(CHAT_CAP, () => trimRef.current()), []);
   // The agents' streamed text lives in web/streamstore.ts: only the open chat's stream bubble draws it.
   const [info, setInfo] = useState<Record<string, GitInfo>>({});
   const [creating, setCreating] = useState(false);
