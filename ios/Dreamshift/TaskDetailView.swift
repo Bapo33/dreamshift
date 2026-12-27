@@ -3956,7 +3956,7 @@ extension View {
         init(_ t: String = "", rev: Int = 0) {
             empty = t.isEmpty
             blank = t.allSatisfy(\.isWhitespace)
-            command = t.hasPrefix("/") ? (t.contains(where: \.isWhitespace) ? "" : t) : nil
+            command = TextIn.slashDraft(t) != nil ? (t.contains(where: \.isWhitespace) ? "" : t) : nil
             self.rev = rev
         }
     }
@@ -4383,7 +4383,7 @@ private extension TaskChat {
         }
     }
 
-    var slash: Bool { editable && quote == nil && files.isEmpty && draft.hasPrefix("/") }
+    var slash: Bool { editable && quote == nil && files.isEmpty && TextIn.slashDraft(draft) != nil }
 
     func loadCommands() async -> [ChatHistory.Command]? {
         if let commands { return commands }
@@ -4398,7 +4398,7 @@ private extension TaskChat {
     func runCommandAction(_ name: String, _ body: [String: Any] = [:]) async {
         let previous = draft
         if await store.run(taskId, name, body: body) {
-            if previous.hasPrefix("/"), draft == previous { draft = "" }
+            if TextIn.slashDraft(previous) != nil, draft == previous { draft = "" }
             await load()
         }
     }
